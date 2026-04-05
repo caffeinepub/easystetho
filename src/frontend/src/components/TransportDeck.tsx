@@ -44,8 +44,42 @@ function RestartIcon() {
   );
 }
 
-// Repeat/undo symbol for step-back-1s
+// ↺ style: counterclockwise arc (~300°) with filled arrowhead, centered in 20×20 viewBox
 function StepBackIcon() {
+  // Arc: center (10,10), radius 6
+  // Start at ~30° (right-ish, slightly below horizontal) going counterclockwise
+  // End at ~60° (upper-right), leaving a gap so the arrowhead has room
+  // Arc from angle 60° to 330° counterclockwise (sweep ~270°)
+  // In SVG angles: 0° = right, positive = clockwise
+  // Start point: 60° => (10 + 6*cos60, 10 - 6*sin60) = (13, 4.8)
+  // End point: 330° => (10 + 6*cos330, 10 - 6*sin330) = (15.2, 13)
+  // large-arc-flag=1, sweep-flag=0 (counterclockwise)
+  const r = 6;
+  const cx = 10;
+  const cy = 10;
+  // Start: 55° from positive x-axis
+  const startAngle = 55 * (Math.PI / 180);
+  const endAngle = 330 * (Math.PI / 180);
+  const sx = cx + r * Math.cos(startAngle);
+  const sy = cy - r * Math.sin(startAngle);
+  const ex = cx + r * Math.cos(endAngle);
+  const ey = cy - r * Math.sin(endAngle);
+  // Arrowhead at start point, tangent direction is CCW = perpendicular to radius, pointing "backward"
+  // Tangent at startAngle (CCW) points in direction (sin(startAngle), cos(startAngle))
+  const tx = Math.sin(startAngle);
+  const ty = Math.cos(startAngle);
+  const arrowLen = 2.8;
+  const arrowWidth = 1.6;
+  // Arrow tip is at the start point
+  const tip = { x: sx, y: sy };
+  // Arrow base center, going "backward" along tangent
+  const base = { x: sx - tx * arrowLen, y: sy - ty * arrowLen };
+  // Perpendicular to tangent
+  const px = -ty;
+  const py = tx;
+  const p1 = { x: base.x + px * arrowWidth, y: base.y + py * arrowWidth };
+  const p2 = { x: base.x - px * arrowWidth, y: base.y - py * arrowWidth };
+
   return (
     <svg
       viewBox="0 0 20 20"
@@ -60,13 +94,21 @@ function StepBackIcon() {
       role="img"
     >
       <title>Step back 1s</title>
-      {/* Full repeat arc: CCW circle with arrowhead at top-left pointing left-down */}
-      <path d="M 15 10 A 5 5 0 1 0 10 5" />
-      {/* Arrowhead at end (10,5) pointing left (tangent of CCW arc at 12-o'clock is leftward) */}
-      <polyline points="12,3 10,5 12,7" />
+      {/* CCW arc from endAngle to startAngle */}
+      <path
+        d={`M ${ex.toFixed(2)} ${ey.toFixed(2)} A ${r} ${r} 0 1 0 ${sx.toFixed(2)} ${sy.toFixed(2)}`}
+        fill="none"
+      />
+      {/* Filled arrowhead at start point */}
+      <polygon
+        points={`${tip.x.toFixed(2)},${tip.y.toFixed(2)} ${p1.x.toFixed(2)},${p1.y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`}
+        fill="currentColor"
+        stroke="none"
+      />
     </svg>
   );
 }
+
 function BackwardPlayIcon() {
   return (
     <svg
