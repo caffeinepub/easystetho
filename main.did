@@ -1,0 +1,77 @@
+type UpdateMetadataInput = 
+ record {
+   breathingState: text;
+   patientAge: opt nat;
+   patientPseudonym: text;
+   patientSex: opt text;
+   patientWeight: opt float64;
+   position: text;
+   stethoscopeLocation: text;
+   stethoscopeLocationOther: opt text;
+   suspectedDisease: text;
+   suspectedDiseaseOther: opt text;
+ };
+type SaveRecordingInput = 
+ record {
+   audioStorageKey: opt text;
+   bpm: float64;
+   breathingState: text;
+   clippingFlag: bool;
+   duration: float64;
+   meanLoudness: opt float64;
+   micGainSetting: opt float64;
+   name: text;
+   patientAge: opt nat;
+   patientPseudonym: text;
+   patientSex: opt text;
+   patientWeight: opt float64;
+   position: text;
+   sampleRate: float64;
+   smartphoneModel: text;
+   snrEstimate: opt float64;
+   stethoscopeLocation: text;
+   stethoscopeLocationOther: opt text;
+   suspectedDisease: text;
+   suspectedDiseaseOther: opt text;
+   timestamp: int;
+ };
+type RecordingMetadata = 
+ record {
+   audioStorageKey: opt text;
+   bpm: float64;
+   breathingState: text;
+   clippingFlag: bool;
+   duration: float64;
+   id: text;
+   meanLoudness: opt float64;
+   micGainSetting: opt float64;
+   name: text;
+   owner: principal;
+   patientAge: opt nat;
+   patientPseudonym: text;
+   patientSex: opt text;
+   patientWeight: opt float64;
+   position: text;
+   qaFlag: opt QaFlag;
+   sampleRate: float64;
+   smartphoneModel: text;
+   snrEstimate: opt float64;
+   stethoscopeLocation: text;
+   stethoscopeLocationOther: opt text;
+   suspectedDisease: text;
+   suspectedDiseaseOther: opt text;
+   timestamp: int;
+ };
+type QaFlag = 
+ variant {
+   do_not_use;
+   representative;
+ };
+service : {
+  deleteRecording: (id: text) -> (bool);
+  getRecordings: () -> (vec RecordingMetadata) query;
+  renameRecording: (id: text, name: text) -> (bool);
+  saveRecording: (input: SaveRecordingInput) -> (text);
+  updateQaFlag: (id: text, flag: opt QaFlag) -> (bool);
+  updateRecordingMetadata: (id: text, input: UpdateMetadataInput) -> (bool);
+}
