@@ -923,7 +923,7 @@ export default function App() {
               }}
               data-ocid="error.error_state"
             >
-              \u26a0 {error}
+              {"⚠"} {error}
             </motion.div>
           )}
         </AnimatePresence>
